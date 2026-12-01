@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portale scuola</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#F6F7F9; --ink:#16202E; --muted:#556073; --line:#D8DDE5; --surface:#FFFFFF;
+  --stud:#2A52D6; --stud-bg:#E4EAFF; --doc:#17664C; --doc-bg:#D9F0E6;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --ink:#EDF1F6; --muted:#9AA5B5; --line:#2A3240; --surface:#171E28;
+    --stud:#9DB4FF; --stud-bg:#1A2447; --doc:#78D8AF; --doc-bg:#11302A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --ink:#EDF1F6; --muted:#9AA5B5; --line:#2A3240; --surface:#171E28;
+  --stud:#9DB4FF; --stud-bg:#1A2447; --doc:#78D8AF; --doc-bg:#11302A;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:1.0625rem;line-height:1.55;min-height:100vh}
+h1,h2,.brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.05}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* Home: due metà */
+.home{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.door{display:flex;flex-direction:column;justify-content:flex-end;gap:.9rem;padding:clamp(1.5rem,5vw,4rem);text-decoration:none;transition:flex .2s}
+.door h2{font-size:clamp(3rem,9vw,7rem);font-weight:800;letter-spacing:-.03em}
+.door p{margin:0;max-width:26ch;color:var(--muted)}
+.door span.go{font-weight:700;text-decoration:underline;text-underline-offset:.25em}
+.door.stud{background:var(--stud-bg);color:var(--stud)}
+.door.doc{background:var(--doc-bg);color:var(--doc)}
+.door:hover h2{transform:translateX(.4rem)}
+.door h2{transition:transform .2s}
+.door p{color:var(--ink)}
+.title-bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;padding:1.1rem clamp(1.5rem,5vw,4rem);pointer-events:none}
+.brand{font-weight:700;font-size:1.15rem;color:var(--ink)}
+
+/* Pagine di area */
+.zone{min-height:100vh}
+.zone[data-zone="studenti"]{--accent:var(--stud);--accent-bg:var(--stud-bg)}
+.zone[data-zone="docenti"]{--accent:var(--doc);--accent-bg:var(--doc-bg)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;justify-content:space-between;padding:1rem clamp(1.25rem,4vw,3rem);border-bottom:1px solid var(--line)}
+.bar nav{display:flex;gap:.5rem;flex-wrap:wrap}
+.bar a{text-decoration:none;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:.95rem}
+.bar a[aria-current="page"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.bar a:hover:not([aria-current]){border-color:var(--ink)}
+.hero{background:var(--accent-bg);padding:clamp(2.5rem,7vw,5rem) clamp(1.25rem,4vw,3rem)}
+.hero h1{font-size:clamp(2.6rem,7vw,5rem);font-weight:800;letter-spacing:-.03em;color:var(--accent)}
+.hero p{max-width:55ch;margin:1rem 0 0}
+main{padding:clamp(1.5rem,4vw,3rem) clamp(1.25rem,4vw,3rem);max-width:60rem}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:2rem;background:var(--surface)}
+.empty h2{font-size:1.5rem;margin-bottom:.5rem}
+.empty p{margin:0;color:var(--muted);max-width:55ch}
+
+@media (max-width:700px){
+  .home{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .door{min-height:50vh;padding-top:4.5rem}
+  .door:first-of-type{padding-top:4.5rem}
+  .door h2{font-size:3.4rem}
+}
+@media (prefers-reduced-motion:reduce){.door h2,.door{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="home" class="home" hidden>
+  <a class="door stud" href="#studenti">
+    <h2>Studenti</h2>
+    <p>L’area per chi segue le lezioni.</p>
+    <span class="go">Entra nell’area studenti</span>
+  </a>
+  <a class="door doc" href="#docenti">
+    <h2>Docenti</h2>
+    <p>L’area per chi organizza i corsi.</p>
+    <span class="go">Entra nell’area docenti</span>
+  </a>
+  <div class="title-bar"><span class="brand">Portale scuola</span></div>
+</section>
+
+<section id="studenti" class="zone" data-zone="studenti" hidden>
+  <header class="bar">
+    <a class="brand" href="#" style="border:0;padding:0">Portale scuola</a>
+    <nav aria-label="Aree">
+      <a href="#studenti" aria-current="page">Studenti</a>
+      <a href="#docenti">Docenti</a>
+    </nav>
+  </header>
+  <div class="hero">
+    <h1>Area studenti</h1>
+    <p>Qui troveranno posto i contenuti pensati per gli studenti.</p>
+  </div>
+  <main>
+    <div class="empty">
+      <h2>Ancora nessun contenuto</h2>
+      <p>L’area è pronta. Indica cosa inserire e verrà aggiunto qui.</p>
+    </div>
+  </main>
+</section>
+
+<section id="docenti" class="zone" data-zone="docenti" hidden>
+  <header class="bar">
+    <a class="brand" href="#" style="border:0;padding:0">Portale scuola</a>
+    <nav aria-label="Aree">
+      <a href="#studenti">Studenti</a>
+      <a href="#docenti" aria-current="page">Docenti</a>
+    </nav>
+  </header>
+  <div class="hero">
+    <h1>Area docenti</h1>
+    <p>Qui troveranno posto i contenuti pensati per i docenti.</p>
+  </div>
+  <main>
+    <div class="empty">
+      <h2>Ancora nessun contenuto</h2>
+      <p>L’area è pronta. Indica cosa inserire e verrà aggiunto qui.</p>
+    </div>
+  </main>
+</section>
+
+<script>
+(function(){
+  var views=["home","studenti","docenti"];
+  function show(){
+    var h=(location.hash||"").replace("#","");
+    if(views.indexOf(h)<1)h="home";
+    views.forEach(function(v){document.getElementById(v).hidden=(v!==h)});
+    document.title=h==="home"?"Portale scuola":(h==="studenti"?"Area studenti":"Area docenti")+" – Portale scuola";
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",show);
+  show();
+})();
+</script>
+</body>
+</html>
