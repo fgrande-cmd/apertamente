@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portale scuola</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#F6F7F9; --ink:#16202E; --muted:#556073; --line:#D8DDE5; --surface:#FFFFFF;
+  --stud:#2A52D6; --stud-bg:#E4EAFF; --doc:#17664C; --doc-bg:#D9F0E6;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --ink:#EDF1F6; --muted:#9AA5B5; --line:#2A3240; --surface:#171E28;
+    --stud:#9DB4FF; --stud-bg:#1A2447; --doc:#78D8AF; --doc-bg:#11302A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --ink:#EDF1F6; --muted:#9AA5B5; --line:#2A3240; --surface:#171E28;
+  --stud:#9DB4FF; --stud-bg:#1A2447; --doc:#78D8AF; --doc-bg:#11302A; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:1.0625rem;line-height:1.5}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.1}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Home */
+.home{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.door{display:flex;flex-direction:column;justify-content:flex-end;gap:.9rem;padding:clamp(1.5rem,5vw,4rem);text-decoration:none}
+.door h2{font-size:clamp(3rem,9vw,7rem);font-weight:800;letter-spacing:-.03em;transition:transform .2s}
+.door p{margin:0;max-width:26ch;color:var(--ink)}
+.door .go{font-weight:700;text-decoration:underline;text-underline-offset:.25em}
+.door.stud{background:var(--stud-bg);color:var(--stud)}
+.door.doc{background:var(--doc-bg);color:var(--doc)}
+.door:hover h2{transform:translateX(.4rem)}
+.title-bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;padding:1.1rem clamp(1.5rem,5vw,4rem);pointer-events:none}
+.brand{font-weight:700;font-size:1.15rem;color:var(--ink)}
+
+/* Barra comune */
+.zone{min-height:100vh;display:flex;flex-direction:column}
+.zone[data-zone="studenti"]{--accent:var(--stud);--accent-bg:var(--stud-bg)}
+.zone[data-zone="docenti"]{--accent:var(--doc);--accent-bg:var(--doc-bg)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;justify-content:space-between;padding:.8rem clamp(1rem,3vw,2rem);border-bottom:1px solid var(--line)}
+.bar nav{display:flex;gap:.5rem;flex-wrap:wrap}
+.bar nav a{text-decoration:none;padding:.4rem .95rem;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:.95rem}
+.bar nav a[aria-current="page"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.bar nav a:hover:not([aria-current]){border-color:var(--ink)}
+.bar .brand{text-decoration:none}
+
+/* Area studenti: tre colonne */
+.work{flex:1;display:grid;grid-template-columns:250px minmax(0,1fr) 360px;min-height:0;height:calc(100vh - 4.2rem)}
+.side{padding:1.25rem;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column;gap:.6rem}
+.big{width:100%;padding:1rem;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.4rem;text-align:left;cursor:pointer}
+.big[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.sub{display:flex;flex-direction:column;gap:.35rem;margin:.2rem 0 .8rem .5rem;padding-left:.8rem;border-left:3px solid var(--accent-bg)}
+.sub button{text-align:left;padding:.45rem .7rem;border-radius:8px;border:1px solid transparent;background:transparent;cursor:pointer;font-weight:700}
+.sub button:hover{background:var(--accent-bg)}
+.sub button[aria-current="true"]{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.lessons{padding:1.5rem clamp(1rem,3vw,2.2rem);overflow:auto}
+.lessons h1{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-.02em;color:var(--accent)}
+.lessons p.lead{color:var(--muted);margin:.6rem 0 1.4rem;max-width:50ch}
+.mat{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 0;border-top:1px solid var(--line)}
+.mat span:last-child{color:var(--muted)}
+.hint{border:2px dashed var(--line);border-radius:14px;padding:1.5rem;background:var(--surface);max-width:45ch}
+.hint h2{font-size:1.4rem;margin-bottom:.4rem}.hint p{margin:0;color:var(--muted)}
+
+/* Chat */
+.chat{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--surface)}
+.chat header{padding:.9rem 1rem;border-bottom:1px solid var(--line)}
+.chat header h2{font-size:1.2rem}
+.chat header p{margin:.25rem 0 0;font-size:.85rem;color:var(--muted)}
+.name-row{display:flex;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid var(--line)}
+.name-row input{flex:1;min-width:0}
+.log{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.8rem}
+.msg{max-width:92%;padding:.55rem .8rem;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:var(--accent-bg);border-color:transparent}
+.msg b{font-size:.9rem}.msg time{font-size:.75rem;color:var(--muted);margin-left:.4rem}
+.msg p{margin:.15rem 0 0}
+.msg img{display:block;max-width:100%;max-height:180px;border-radius:8px;margin-top:.4rem}
+.file{display:inline-block;margin-top:.4rem;font-weight:700;color:var(--accent)}
+.empty-chat{margin:auto;color:var(--muted);text-align:center;max-width:24ch}
+.compose{border-top:1px solid var(--line);padding:.7rem;display:flex;flex-direction:column;gap:.5rem}
+.chip{font-size:.85rem;display:flex;gap:.5rem;align-items:center;color:var(--muted)}
+.row{display:flex;gap:.5rem}
+.row input[type=text],.name-row input{flex:1;min-width:0;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.btn{padding:.55rem .9rem;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.note{font-size:.8rem;color:var(--muted);min-height:1.1em}
+
+/* Docenti */
+.hero{background:var(--accent-bg);padding:clamp(2.5rem,7vw,5rem) clamp(1.25rem,4vw,3rem)}
+.hero h1{font-size:clamp(2.6rem,7vw,5rem);font-weight:800;letter-spacing:-.03em;color:var(--accent)}
+.hero p{max-width:55ch;margin:1rem 0 0}
+main.pad{padding:clamp(1.5rem,4vw,3rem) clamp(1.25rem,4vw,3rem);max-width:60rem}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:2rem;background:var(--surface)}
+.empty h2{font-size:1.5rem;margin-bottom:.5rem}.empty p{margin:0;color:var(--muted);max-width:55ch}
+
+@media (max-width:900px){
+  .work{grid-template-columns:1fr;height:auto}
+  .side{border-right:0;border-bottom:1px solid var(--line)}
+  .chat{border-left:0;border-top:1px solid var(--line);height:75vh}
+}
+@media (max-width:700px){
+  .home{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .door{min-height:50vh;padding-top:4.5rem}.door h2{font-size:3.4rem}
+}
+@media (prefers-reduced-motion:reduce){.door h2{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="home" class="home" hidden>
+  <a class="door stud" href="#studenti"><h2>Studenti</h2><p>L’area per chi segue le lezioni.</p><span class="go">Entra nell’area studenti</span></a>
+  <a class="door doc" href="#docenti"><h2>Docenti</h2><p>L’area per chi organizza i corsi.</p><span class="go">Entra nell’area docenti</span></a>
+  <div class="title-bar"><span class="brand">Portale scuola</span></div>
+</section>
+
+<section id="studenti" class="zone" data-zone="studenti" hidden>
+  <header class="bar">
+    <a class="brand" href="#">Portale scuola</a>
+    <nav aria-label="Aree"><a href="#studenti" aria-current="page">Studenti</a><a href="#docenti">Docenti</a></nav>
+  </header>
+  <div class="work">
+    <aside class="side" aria-label="Scegli il percorso">
+      <button class="big" id="b-liceo" aria-pressed="false">Liceo</button>
+      <div class="sub" id="sub-liceo" hidden></div>
+      <button class="big" id="b-uni" aria-pressed="false">Università</button>
+      <div class="sub" id="sub-uni" hidden></div>
+    </aside>
+
+    <section class="lessons" id="lessons" aria-live="polite"></section>
+
+    <section class="chat" aria-label="Chat comune">
+      <header>
+        <h2>Chat comune</h2>
+        <p>Anteprima: per ora i messaggi restano solo su questo dispositivo.</p>
+      </header>
+      <div class="name-row" id="name-row">
+        <input type="text" id="name" placeholder="Il tuo nome" maxlength="30" aria-label="Il tuo nome">
+        <button class="btn ghost" id="save-name">Salva</button>
+      </div>
+      <div class="log" id="log" role="log" aria-live="polite"></div>
+      <div class="compose">
+        <div class="chip" id="chip" hidden><span id="chip-name"></span><button class="btn ghost" id="chip-x" aria-label="Rimuovi il file">Rimuovi</button></div>
+        <div class="row">
+          <input type="text" id="text" placeholder="Scrivi un messaggio" aria-label="Messaggio" maxlength="500">
+          <button class="btn" id="send">Invia</button>
+        </div>
+        <div class="row">
+          <label class="btn ghost" for="file" style="cursor:pointer">Allega un file</label>
+          <input type="file" id="file" hidden>
+          <span class="note" id="note"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section id="docenti" class="zone" data-zone="docenti" hidden>
+  <header class="bar">
+    <a class="brand" href="#">Portale scuola</a>
+    <nav aria-label="Aree"><a href="#studenti">Studenti</a><a href="#docenti" aria-current="page">Docenti</a></nav>
+  </header>
+  <div class="hero"><h1>Area docenti</h1><p>Qui troveranno posto i contenuti pensati per i docenti.</p></div>
+  <main class="pad"><div class="empty"><h2>Ancora nessun contenuto</h2><p>L’area è pronta. Indica cosa inserire e verrà aggiunto qui.</p></div></main>
+</section>
+
+<script>
+(function(){
+  /* ---- Routing ---- */
+  var views=["home","studenti","docenti"];
+  function show(){
+    var h=(location.hash||"").replace("#","");
+    if(views.indexOf(h)<1)h="home";
+    views.forEach(function(v){document.getElementById(v).hidden=(v!==h)});
+    document.title=h==="home"?"Portale scuola":(h==="studenti"?"Area studenti":"Area docenti")+" – Portale scuola";
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",show);show();
+
+  /* ---- Lezioni: modifica qui indirizzi, facoltà e materie ---- */
+  var DATA={
+    liceo:{label:"Liceo",items:[
+      ["Classico",["Latino","Greco","Italiano","Storia","Filosofia"]],
+      ["Scientifico",["Matematica","Fisica","Scienze","Italiano","Inglese"]],
+      ["Linguistico",["Inglese","Francese","Spagnolo","Italiano","Storia"]],
+      ["Scienze umane",["Psicologia","Pedagogia","Sociologia","Italiano","Storia"]],
+      ["Artistico",["Disegno","Storia dell’arte","Laboratorio","Italiano","Matematica"]]
+    ]},
+    uni:{label:"Università",items:[
+      ["Ingegneria",["Analisi","Fisica","Informatica","Geometria"]],
+      ["Medicina",["Anatomia","Biochimica","Fisiologia","Istologia"]],
+      ["Lettere e filosofia",["Letteratura","Storia","Filologia","Linguistica"]],
+      ["Giurisprudenza",["Diritto privato","Diritto pubblico","Diritto penale","Storia del diritto"]],
+      ["Economia",["Microeconomia","Macroeconomia","Statistica","Diritto commerciale"]]
+    ]}
+  };
+  var area=null,item=null;
+  var L=document.getElementById("lessons");
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function renderSide(){
+    ["liceo","uni"].forEach(function(k){
+      var b=document.getElementById("b-"+k),s=document.getElementById("sub-"+k);
+      b.setAttribute("aria-pressed",area===k);
+      s.hidden=area!==k;
+      s.textContent="";
+      if(area===k){
+        DATA[k].items.forEach(function(it,i){
+          var x=el("button",null,it[0]);
+          if(item===i)x.setAttribute("aria-current","true");
+          x.onclick=function(){item=i;renderSide();renderLessons()};
+          s.appendChild(x);
+        });
+      }
+    });
+  }
+  function renderLessons(){
+    L.textContent="";
+    if(area===null||item===null){
+      var h=el("div","hint");
+      h.appendChild(el("h2",null,area===null?"Scegli il tuo percorso":"Scegli "+(area==="liceo"?"l’indirizzo":"la facoltà")));
+      h.appendChild(el("p",null,area===null?"Premi Liceo o Università a sinistra per vedere le lezioni.":"Seleziona una voce nell’elenco a sinistra."));
+      L.appendChild(h);return;
+    }
+    var d=DATA[area].items[item];
+    L.appendChild(el("h1",null,(area==="liceo"?"Liceo ":"")+d[0]));
+    L.appendChild(el("p","lead","Le lezioni di questo percorso compariranno qui, divise per materia."));
+    d[1].forEach(function(m){
+      var r=el("div","mat");r.appendChild(el("span",null,m));r.appendChild(el("span",null,"Nessuna lezione ancora"));L.appendChild(r);
+    });
+  }
+  document.getElementById("b-liceo").onclick=function(){area=(area==="liceo")?null:"liceo";item=null;renderSide();renderLessons()};
+  document.getElementById("b-uni").onclick=function(){area=(area==="uni")?null:"uni";item=null;renderSide();renderLessons()};
+  renderSide();renderLessons();
+
+  /* ---- Chat (salvata solo su questo dispositivo) ---- */
+  var KEY="chat:v1",NKEY="chat:name",MAX=1500000;
+  var log=document.getElementById("log"),note=document.getElementById("note");
+  var text=document.getElementById("text"),nameIn=document.getElementById("name");
+  var chip=document.getElementById("chip"),pending=null;
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+  function save(m){try{localStorage.setItem(KEY,JSON.stringify(m));return true}catch(e){return false}}
+  function getName(){try{return localStorage.getItem(NKEY)||""}catch(e){return""}}
+  function setName(n){try{localStorage.setItem(NKEY,n)}catch(e){}}
+  function size(b){return b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB"}
+  function draw(){
+    var msgs=load(),me=getName();log.textContent="";
+    if(!msgs.length){log.appendChild(el("div","empty-chat","Nessun messaggio. Scrivi il primo."));return}
+    msgs.forEach(function(m){
+      var d=el("div","msg"+(m.n===me?" mine":""));
+      var h=el("div");h.appendChild(el("b",null,m.n));
+      h.appendChild(el("time",null,new Date(m.ts).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})));
+      d.appendChild(h);
+      if(m.t)d.appendChild(el("p",null,m.t));
+      if(m.f){
+        if(m.f.type.indexOf("image/")===0){var i=el("img");i.src=m.f.url;i.alt=m.f.name;d.appendChild(i)}
+        var a=el("a","file",m.f.name+" ("+size(m.f.size)+")");a.href=m.f.url;a.download=m.f.name;d.appendChild(a);
+      }
+      log.appendChild(d);
+    });
+    log.scrollTop=log.scrollHeight;
+  }
+  function refreshName(){
+    var n=getName();document.getElementById("name-row").hidden=!!n;nameIn.value=n;
+  }
+  document.getElementById("save-name").onclick=function(){
+    var n=nameIn.value.trim();if(!n){note.textContent="Scrivi il tuo nome per entrare in chat.";return}
+    setName(n);note.textContent="";refreshName();draw();
+  };
+  document.getElementById("file").onchange=function(e){
+    var f=e.target.files[0];e.target.value="";if(!f)return;
+    if(f.size>MAX){note.textContent="File troppo grande: massimo 1,5 MB.";return}
+    var r=new FileReader();
+    r.onload=function(){pending={name:f.name,size:f.size,type:f.type||"application/octet-stream",url:r.result};
+      document.getElementById("chip-name").textContent="Allegato: "+f.name;chip.hidden=false;note.textContent=""};
+    r.readAsDataURL(f);
+  };
+  document.getElementById("chip-x").onclick=function(){pending=null;chip.hidden=true};
+  function send(){
+    var n=getName();if(!n){note.textContent="Scrivi il tuo nome per entrare in chat.";return}
+    var t=text.value.trim();if(!t&&!pending)return;
+    var m=load();m.push({n:n,t:t,ts:Date.now(),f:pending});
+    if(!save(m)){m.pop();note.textContent="Spazio pieno: il messaggio non è stato salvato.";return}
+    text.value="";pending=null;chip.hidden=true;note.textContent="";draw();
+  }
+  document.getElementById("send").onclick=send;
+  text.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();send()}});
+  refreshName();draw();
+})();
+</script>
+</body>
+</html>
