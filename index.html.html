@@ -55,7 +55,7 @@ button,input{font:inherit;color:inherit}
 .bar .brand{text-decoration:none}
 
 /* Area studenti: tre colonne */
-.work{flex:1;display:grid;grid-template-columns:250px minmax(0,1fr) 360px;min-height:0;height:calc(100vh - 4.2rem)}
+.work{flex:1;display:grid;grid-template-columns:290px minmax(0,1fr) 360px;min-height:0;height:calc(100vh - 4.2rem)}
 .side{padding:1.25rem;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column;gap:.6rem}
 .big{width:100%;padding:1rem;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.4rem;text-align:left;cursor:pointer}
 .big[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
@@ -70,6 +70,18 @@ button,input{font:inherit;color:inherit}
 .mat span:last-child{color:var(--muted)}
 .hint{border:2px dashed var(--line);border-radius:14px;padding:1.5rem;background:var(--surface);max-width:45ch}
 .hint h2{font-size:1.4rem;margin-bottom:.4rem}.hint p{margin:0;color:var(--muted)}
+
+/* Segnalazioni alla consulta */
+.report{margin-top:1rem;padding:.9rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;flex-direction:column;gap:.45rem}
+.report h2{font-size:1.1rem}
+.report p.small{margin:0;font-size:.85rem;color:var(--muted)}
+.report label,.report summary{font-size:.85rem}
+.report select,.report input,.report textarea{width:100%;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.9rem}
+.report textarea{resize:vertical}
+.report summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.report details{display:flex;flex-direction:column;gap:.4rem}
+.report details[open] summary{margin-bottom:.2rem}
+.report .info{margin:0;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
 
 /* Chat */
 .chat{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--surface)}
@@ -133,6 +145,26 @@ main.pad{padding:clamp(1.5rem,4vw,3rem) clamp(1.25rem,4vw,3rem);max-width:60rem}
       <div class="sub" id="sub-liceo" hidden></div>
       <button class="big" id="b-uni" aria-pressed="false">Università</button>
       <div class="sub" id="sub-uni" hidden></div>
+
+      <section class="report" aria-labelledby="rep-t">
+        <h2 id="rep-t">Domande alla consulta</h2>
+        <p class="small">Invia una domanda o una segnalazione alla consulta studentesca della tua città, per esempio quella di Torino.</p>
+        <label for="rep-to">Consulta</label>
+        <select id="rep-to"></select>
+        <p class="info" id="rep-info"></p>
+        <button class="btn ghost" id="rep-del" type="button">Elimina questo contatto</button>
+        <details id="rep-add">
+          <summary>Aggiungi i contatti della tua consulta</summary>
+          <input type="text" id="rep-city" placeholder="Nome, es. Consulta di Torino" maxlength="60" aria-label="Nome della consulta">
+          <input type="email" id="rep-mail" placeholder="Email della consulta" maxlength="80" aria-label="Email della consulta">
+          <input type="text" id="rep-extra" placeholder="Telefono o sito (facoltativo)" maxlength="80" aria-label="Telefono o sito">
+          <button class="btn ghost" id="rep-save" type="button">Salva contatto</button>
+        </details>
+        <label for="rep-msg">Domanda o segnalazione</label>
+        <textarea id="rep-msg" rows="4" maxlength="1500"></textarea>
+        <button class="btn" id="rep-send" type="button">Invia alla consulta</button>
+        <p class="note" id="rep-note"></p>
+      </section>
     </aside>
 
     <section class="lessons" id="lessons" aria-live="polite"></section>
@@ -291,6 +323,51 @@ main.pad{padding:clamp(1.5rem,4vw,3rem) clamp(1.25rem,4vw,3rem);max-width:60rem}
     text.value="";pending=null;chip.hidden=true;note.textContent="";draw();
   }
   document.getElementById("send").onclick=send;
+
+  /* ---- Domande alla consulta: l'invio avviene con il programma di posta ---- */
+  var CK="consulta:v1";
+  var rTo=document.getElementById("rep-to"),rNote=document.getElementById("rep-note"),
+      rInfo=document.getElementById("rep-info"),rAdd=document.getElementById("rep-add"),
+      rDel=document.getElementById("rep-del");
+  function cLoad(){try{var d=JSON.parse(localStorage.getItem(CK));return Array.isArray(d)?d:[]}catch(e){return[]}}
+  function cSave(l){try{localStorage.setItem(CK,JSON.stringify(l));return true}catch(e){return false}}
+  function cInfo(){
+    var c=cLoad()[+rTo.value];
+    rInfo.textContent=c?c.e+(c.x?", "+c.x:""):"";
+  }
+  function cDraw(sel){
+    var l=cLoad();rTo.textContent="";
+    if(!l.length){
+      var o=el("option",null,"Nessun contatto salvato");o.value="";rTo.appendChild(o);
+      rInfo.textContent="";rDel.hidden=true;rAdd.open=true;return;
+    }
+    l.forEach(function(c,i){var o=el("option",null,c.c);o.value=String(i);rTo.appendChild(o)});
+    rTo.value=String(sel||0);rDel.hidden=false;cInfo();
+  }
+  rTo.onchange=cInfo;
+  document.getElementById("rep-save").onclick=function(){
+    var c=document.getElementById("rep-city").value.trim(),
+        e=document.getElementById("rep-mail").value.trim(),
+        x=document.getElementById("rep-extra").value.trim();
+    if(!c||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){rNote.textContent="Inserisci il nome della consulta e un’email valida.";return}
+    var l=cLoad();l.push({c:c,e:e,x:x});
+    if(!cSave(l)){rNote.textContent="Non riesco a salvare il contatto su questo dispositivo.";return}
+    ["rep-city","rep-mail","rep-extra"].forEach(function(id){document.getElementById(id).value=""});
+    rAdd.open=false;rNote.textContent="Contatto salvato.";cDraw(l.length-1);
+  };
+  rDel.onclick=function(){
+    var l=cLoad(),i=+rTo.value;if(!l[i])return;
+    l.splice(i,1);cSave(l);rNote.textContent="Contatto eliminato.";cDraw(0);
+  };
+  document.getElementById("rep-send").onclick=function(){
+    var c=cLoad()[+rTo.value],m=document.getElementById("rep-msg").value.trim();
+    if(!c){rNote.textContent="Aggiungi prima i contatti della tua consulta.";rAdd.open=true;return}
+    if(!m){rNote.textContent="Scrivi la domanda o la segnalazione.";return}
+    var n=getName(),body=m+(n?"\n\nInviato da: "+n:"");
+    location.href="mailto:"+c.e+"?subject="+encodeURIComponent("Segnalazione di uno studente")+"&body="+encodeURIComponent(body);
+    rNote.textContent="Si apre il tuo programma di posta: controlla il messaggio e premi Invia da lì.";
+  };
+  cDraw(0);
   text.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();send()}});
   refreshName();draw();
 })();
