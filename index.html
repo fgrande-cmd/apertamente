@@ -68,6 +68,12 @@ button,input{font:inherit;color:inherit}
 .lessons p.lead{color:var(--muted);margin:.6rem 0 1.4rem;max-width:50ch}
 .mat{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 0;border-top:1px solid var(--line)}
 .mat span:last-child{color:var(--muted)}
+button.mat{width:100%;padding:.9rem .6rem;background:transparent;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer;font-size:1.05rem}
+button.mat:hover{background:var(--accent-bg)}
+.back{background:transparent;border:0;padding:0;margin-bottom:.8rem;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.tabs{display:flex;gap:.4rem;margin:0 0 1.2rem;border-bottom:1px solid var(--line)}
+.tabs button{padding:.6rem 1.1rem;border:0;border-bottom:3px solid transparent;background:transparent;font-weight:700;cursor:pointer;color:var(--muted);margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
 .hint{border:2px dashed var(--line);border-radius:14px;padding:1.5rem;background:var(--surface);max-width:45ch}
 .hint h2{font-size:1.4rem;margin-bottom:.4rem}.hint p{margin:0;color:var(--muted)}
 
@@ -234,10 +240,11 @@ main.pad{padding:clamp(1.5rem,4vw,3rem) clamp(1.25rem,4vw,3rem);max-width:60rem}
       ["Economia",["Microeconomia","Macroeconomia","Statistica","Diritto commerciale"]]
     ]}
   };
-  var area=null,item=null;
+  var area=null,item=null,sel=null,tab="lezioni";
   var L=document.getElementById("lessons");
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function renderSide(){
+    sel=null;
     ["liceo","uni"].forEach(function(k){
       var b=document.getElementById("b-"+k),s=document.getElementById("sub-"+k);
       b.setAttribute("aria-pressed",area===k);
@@ -262,11 +269,36 @@ main.pad{padding:clamp(1.5rem,4vw,3rem) clamp(1.25rem,4vw,3rem);max-width:60rem}
       L.appendChild(h);return;
     }
     var d=DATA[area].items[item];
-    L.appendChild(el("h1",null,(area==="liceo"?"Liceo ":"")+d[0]));
-    L.appendChild(el("p","lead","Le lezioni di questo percorso compariranno qui, divise per materia."));
-    d[1].forEach(function(m){
-      var r=el("div","mat");r.appendChild(el("span",null,m));r.appendChild(el("span",null,"Nessuna lezione ancora"));L.appendChild(r);
+    var cur=(sel&&sel.a===area&&sel.i===item)?sel.m:null;
+    var title=(area==="liceo"?"Liceo ":"")+d[0];
+    if(cur===null){
+      L.appendChild(el("h1",null,title));
+      L.appendChild(el("p","lead","Scegli una materia per vedere lezioni e appunti."));
+      d[1].forEach(function(m){
+        var r=el("button","mat");r.type="button";
+        r.appendChild(el("span",null,m));r.appendChild(el("span",null,"Lezioni e appunti"));
+        r.onclick=function(){sel={a:area,i:item,m:m};tab="lezioni";renderLessons()};
+        L.appendChild(r);
+      });
+      return;
+    }
+    var back=el("button","back","Torna alle materie");back.type="button";
+    back.onclick=function(){sel=null;renderLessons()};
+    L.appendChild(back);
+    L.appendChild(el("h1",null,cur));
+    L.appendChild(el("p","lead",title));
+    var tabs=el("div","tabs");tabs.setAttribute("role","tablist");
+    [["lezioni","Lezioni"],["appunti","Appunti"]].forEach(function(t){
+      var b=el("button",null,t[1]);b.type="button";b.setAttribute("role","tab");
+      b.setAttribute("aria-selected",tab===t[0]);
+      b.onclick=function(){tab=t[0];renderLessons()};
+      tabs.appendChild(b);
     });
+    L.appendChild(tabs);
+    var hh=el("div","hint");
+    hh.appendChild(el("h2",null,tab==="lezioni"?"Nessuna lezione ancora":"Nessun appunto ancora"));
+    hh.appendChild(el("p",null,tab==="lezioni"?"Le lezioni di "+cur+" compariranno qui.":"Gli appunti di "+cur+" compariranno qui."));
+    L.appendChild(hh);
   }
   document.getElementById("b-liceo").onclick=function(){area=(area==="liceo")?null:"liceo";item=null;renderSide();renderLessons()};
   document.getElementById("b-uni").onclick=function(){area=(area==="uni")?null:"uni";item=null;renderSide();renderLessons()};
